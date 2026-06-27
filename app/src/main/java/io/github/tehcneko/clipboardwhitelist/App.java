@@ -4,15 +4,15 @@ import android.app.Application;
 
 import androidx.annotation.NonNull;
 
-import java.util.ArrayList;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import io.github.libxposed.service.XposedService;
 import io.github.libxposed.service.XposedServiceHelper;
 
 public class App extends Application {
 
-    private static XposedService service;
-    private static final ArrayList<XposedServiceHelper.OnServiceListener> listeners = new ArrayList<>();
+    private static volatile XposedService service;
+    private static final CopyOnWriteArrayList<XposedServiceHelper.OnServiceListener> listeners = new CopyOnWriteArrayList<>();
 
     @Override
     public void onCreate() {
@@ -20,18 +20,18 @@ public class App extends Application {
 
         XposedServiceHelper.registerListener(new XposedServiceHelper.OnServiceListener() {
             @Override
-            public void onServiceBind(@NonNull XposedService service) {
-                App.service = service;
+            public void onServiceBind(@NonNull XposedService svc) {
+                service = svc;
                 for (var listener : listeners) {
-                    listener.onServiceBind(service);
+                    listener.onServiceBind(svc);
                 }
             }
 
             @Override
-            public void onServiceDied(@NonNull XposedService service) {
-                App.service = service;
+            public void onServiceDied(@NonNull XposedService svc) {
+                service = null;
                 for (var listener : listeners) {
-                    listener.onServiceDied(service);
+                    listener.onServiceDied(svc);
                 }
             }
         });
@@ -39,7 +39,8 @@ public class App extends Application {
 
     public static void addServiceListener(XposedServiceHelper.OnServiceListener listener) {
         listeners.add(listener);
-        if (service != null) listener.onServiceBind(service);
+        var svc = service;
+        if (svc != null) listener.onServiceBind(svc);
     }
 
     public static void removeServiceListener(XposedServiceHelper.OnServiceListener listener) {

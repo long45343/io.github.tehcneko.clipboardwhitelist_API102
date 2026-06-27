@@ -35,6 +35,7 @@ import io.github.libxposed.service.XposedService;
 import io.github.libxposed.service.XposedServiceHelper;
 
 public class MainActivity extends Activity implements XposedServiceHelper.OnServiceListener {
+    private static final String TAG = "ClipboardWhitelist";
     private final ExecutorService threads = Executors.newSingleThreadExecutor();
     private final AppAdapter adapter = new AppAdapter();
 
@@ -91,7 +92,7 @@ public class MainActivity extends Activity implements XposedServiceHelper.OnServ
     protected void onDestroy() {
         super.onDestroy();
 
-        threads.shutdownNow();
+        threads.shutdown();
         App.removeServiceListener(this);
     }
 
@@ -197,7 +198,7 @@ public class MainActivity extends Activity implements XposedServiceHelper.OnServ
             title = R.string.unknown_error;
             content = R.string.unknown_error_description;
 
-            Log.w("Load apps failed: " + e, e);
+            Log.w(TAG, "Load apps failed", e);
         }
 
         runOnUiThread(() -> new AlertDialog.Builder(this)

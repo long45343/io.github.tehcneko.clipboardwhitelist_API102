@@ -2,47 +2,41 @@ plugins {
     id 'com.android.application'
 }
 
+Properties localProperties = new Properties()
+def localPropertiesFile = project.rootProject.file('local.properties')
+if (localPropertiesFile.exists()) {
+    localProperties.load(localPropertiesFile.newDataInputStream())
+}
+
 android {
-    compileSdk 34
-    buildToolsVersion "34.0.0"
+    compileSdk 37
+    buildToolsVersion "37.0.0"
 
     defaultConfig {
         applicationId "io.github.tehcneko.clipboardwhitelist"
         minSdkVersion 29
-        targetSdkVersion 34
+        targetSdkVersion 35
         versionCode 1
         versionName "1.0.0"
     }
 
-    Properties localProperties = new Properties()
-    if (project.rootProject.file('local.properties').exists()) {
-        localProperties.load(project.rootProject.file('local.properties').newDataInputStream())
-    }
-
     signingConfigs {
-        if (localProperties.getProperty("storeFile") != null) {
-            config {
-                storeFile project.rootProject.file(localProperties.getProperty("storeFile"))
-                storePassword localProperties.getProperty("storePassword")
-                keyAlias localProperties.getProperty("keyAlias")
-                keyPassword localProperties.getProperty("keyPassword")
-            }
+        release {
+            storeFile project.rootProject.file(localProperties.getProperty("storeFile", "release.jks"))
+            storePassword localProperties.getProperty("storePassword", "")
+            keyAlias localProperties.getProperty("keyAlias", "")
+            keyPassword localProperties.getProperty("keyPassword", "")
         }
     }
 
     buildTypes {
         debug {
-            if (localProperties.getProperty("storeFile") != null) {
-                signingConfig signingConfigs.config
-            }
+            signingConfig signingConfigs.debug
         }
         release {
-            if (localProperties.getProperty("storeFile") != null) {
-                signingConfig signingConfigs.config
-            } else {
-                signingConfig signingConfigs.debug
-            }
+            signingConfig signingConfigs.release
             minifyEnabled true
+            shrinkResources true
             proguardFiles 'proguard-rules.pro'
         }
     }
@@ -56,12 +50,11 @@ android {
         checkReleaseBuilds false
     }
 
-    dependenciesInfo.includeInApk false
     namespace 'io.github.tehcneko.clipboardwhitelist'
 }
 
 dependencies {
     compileOnly 'androidx.annotation:annotation:1.7.1'
-    compileOnly 'io.github.libxposed:api:100'
-    implementation 'io.github.libxposed:service:100-1.0.0'
+    compileOnly 'io.github.libxposed:api:102.0.0'
+    implementation 'io.github.libxposed:service:102.0.0'
 }
